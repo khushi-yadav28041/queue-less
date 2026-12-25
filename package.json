@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0",
     "db:setup": "tsx scripts/db-setup.ts",
     "db:setup:cloud": "tsx scripts/db-setup.ts --cloud",
     "db:refresh-demo": "tsx scripts/db-refresh-demo.ts",

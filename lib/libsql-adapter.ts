@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { createClient as createWebClient } from '@libsql/client/web'
 import type { Client, InArgs, InStatement, ResultSet, Row, Transaction } from '@libsql/client'
 
 type NodeSqliteStatement = {
@@ -193,8 +194,7 @@ export async function createQueueLessClient(config: {
   authToken?: string
 }): Promise<Client> {
   if (isRemoteLibsqlUrl(config.url)) {
-    const webMod = await import('@libsql/client/web')
-    return webMod.createClient({
+    return createWebClient({
       url: config.url,
       authToken: config.authToken,
     })
