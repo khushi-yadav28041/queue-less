@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Bookmark, BookmarkCheck, Clock, FileText, Search, X } from 'lucide-react'
 import type { ServiceRow } from '@/lib/db'
@@ -9,38 +9,21 @@ import { buildServiceHref } from '@/lib/utils'
 export function ServicesDirectory({
   initialServices,
   initialQuery = '',
+  isCitizen = false,
+  initialSavedIds = [],
 }: {
   initialServices: ServiceRow[]
   initialQuery?: string
+  isCitizen?: boolean
+  initialSavedIds?: string[]
 }) {
   const [query, setQuery] = useState(initialQuery)
   const [category, setCategory] = useState('All')
   const [department, setDepartment] = useState('All')
   const [expandedId, setExpandedId] = useState<string | null>(null)
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
-  const [isCitizen, setIsCitizen] = useState(false)
+  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set(initialSavedIds))
   const [savingId, setSavingId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
-
-  useEffect(() => {
-    let active = true
-    fetch('/api/account', { cache: 'no-store' })
-      .then(async (res) => {
-        if (!res.ok) return null
-        return (await res.json()) as { saved?: { service_id: string }[] }
-      })
-      .then((data) => {
-        if (!active || !data) return
-        setIsCitizen(true)
-        setSavedIds(new Set((data.saved ?? []).map((s) => s.service_id)))
-      })
-      .catch(() => {
-        // Not signed in as citizen; keep save controls hidden.
-      })
-    return () => {
-      active = false
-    }
-  }, [])
 
   const categories = useMemo(() => {
     const set = new Set<string>()

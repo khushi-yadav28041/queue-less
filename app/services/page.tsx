@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { ServicesDirectory } from '@/components/services-directory'
 import { SiteShell } from '@/components/site-shell'
-import { listServices, type ServiceRow } from '@/lib/db'
+import { getCurrentUser } from '@/lib/auth'
+import { getAccountData, listServices, type ServiceRow } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,9 +20,17 @@ export default async function ServicesPage({
   const sp = await searchParams
   let services: ServiceRow[] = []
   let loadError = false
+  let isCitizen = false
+  let initialSavedIds: string[] = []
 
   try {
-    services = await listServices()
+    const [svcList, user] = await Promise.all([listServices(), getCurrentUser()])
+    services = svcList
+    if (user && user.role === 'CITIZEN') {
+      isCitizen = true
+      const acct = await getAccountData(user.id).catch(() => null)
+      initialSavedIds = acct?.saved.map((s) => s.service_id) ?? []
+    }
   } catch {
     loadError = true
   }
@@ -51,7 +60,12 @@ export default async function ServicesPage({
             </div>
           </div>
         ) : (
-          <ServicesDirectory initialServices={services} initialQuery={sp.q ?? ''} />
+          <ServicesDirectory
+            initialServices={services}
+            initialQuery={sp.q ?? ''}
+            isCitizen={isCitizen}
+            initialSavedIds={initialSavedIds}
+          />
         )}
       </div>
     </SiteShell>

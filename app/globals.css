@@ -1351,6 +1351,7 @@ textarea:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 16px;
+  scroll-margin-top: 86px;
 }
 
 .service-search-row {

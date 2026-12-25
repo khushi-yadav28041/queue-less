@@ -47,3 +47,11 @@ These rules apply permanently across every task in this repository.
 - CSS import order in `app/globals.css`: `tailwindcss`, `tw-animate-css`, `shadcn/tailwind.css`, `./admin/admin.css`, `./auth.css`, then custom CSS.
 - Live data pages must be dynamic (`export const dynamic = 'force-dynamic'`).
 - Every data view provides loading, empty, and error-with-retry states without layout shift.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

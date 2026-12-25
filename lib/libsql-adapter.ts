@@ -1,9 +1,9 @@
+import fs from 'node:fs'
 import type { Client, InArgs, InStatement, ResultSet, Row, Transaction } from '@libsql/client'
 
 type NodeSqliteStatement = {
   all: (...params: unknown[]) => Record<string, unknown>[]
   run: (...params: unknown[]) => { changes: number; lastInsertRowid: number | bigint }
-  columns?: () => { name: string }[]
 }
 
 type NodeSqliteDb = {
@@ -179,6 +179,15 @@ function isRemoteLibsqlUrl(url: string): boolean {
   return /^(libsql|https?|wss?):\/\//i.test(url.trim())
 }
 
+function canLoadNativeLibsqlOnWindows(): boolean {
+  if (process.platform !== 'win32') return true
+  const sysRoot = process.env.SystemRoot || 'C:\\Windows'
+  return (
+    fs.existsSync(`${sysRoot}\\System32\\vcruntime140.dll`) &&
+    fs.existsSync(`${sysRoot}\\System32\\msvcp140.dll`)
+  )
+}
+
 export async function createQueueLessClient(config: {
   url: string
   authToken?: string
@@ -191,8 +200,12 @@ export async function createQueueLessClient(config: {
     })
   }
 
-  // Local dev file: URL — try @libsql/client first, fall back to built-in node:sqlite if
-  // the host OS lacks the MSVC runtime DLL required by @libsql/win32-x64-msvc.
+  // Avoid calling dlopen on Windows when MSVC runtime DLLs are absent, because
+  // Next.js Turbopack dev server treats native dlopen failure as a fatal error.
+  if (!canLoadNativeLibsqlOnWindows()) {
+    return createNodeSqliteAdapter(config.url)
+  }
+
   try {
     const localMod = await import('@libsql/client')
     return localMod.createClient({
@@ -202,7 +215,10 @@ export async function createQueueLessClient(config: {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     const code = (err as { code?: string })?.code ?? ''
-    if (code === 'ERR_DLOPEN_FAILED' || /specified module could not be found|win32-x64-msvc/i.test(msg)) {
+    if (
+      code === 'ERR_DLOPEN_FAILED' ||
+      /specified module could not be found|win32-x64-msvc/i.test(msg)
+    ) {
       return createNodeSqliteAdapter(config.url)
     }
     throw err
