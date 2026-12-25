@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# env files (keep .env.example committed)
+.env*
+!.env.example
+
+# local databases
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+database/*.sqlite*
+
+# misc
+.DS_Store
+*.log
+*.tsbuildinfo
+.vercel/
