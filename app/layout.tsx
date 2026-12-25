@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
+import { CookieConsent } from '@/components/cookie-consent'
+import { ScrollToTop } from '@/components/scroll-to-top'
 import './globals.css'
 
 const inter = Inter({
@@ -8,7 +10,15 @@ const inter = Inter({
   variable: '--font-inter',
 })
 
-const metadataBaseUrl = process.env.APP_URL?.trim()
+function resolveMetadataBase(): URL | undefined {
+  const raw = process.env.APP_URL?.trim()
+  if (!raw) return undefined
+  try {
+    return new URL(raw)
+  } catch {
+    return undefined
+  }
+}
 
 export const metadata: Metadata = {
   title: {
@@ -17,8 +27,14 @@ export const metadata: Metadata = {
   },
   description:
     'Check live public-service queues, estimate waiting times, and plan a calmer visit window with QueueLess.',
-  keywords: ['QueueLess', 'public service queue', 'waiting time prediction', 'visit window', 'citizen services'],
-  ...(metadataBaseUrl ? { metadataBase: new URL(metadataBaseUrl) } : {}),
+  keywords: [
+    'QueueLess',
+    'public service queue',
+    'waiting time prediction',
+    'visit window',
+    'citizen services',
+  ],
+  ...(resolveMetadataBase() ? { metadataBase: resolveMetadataBase() } : {}),
   openGraph: {
     title: 'QueueLess — Know the queue before you go',
     description:
@@ -47,10 +63,13 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const isVercelRuntime = Boolean(process.env.VERCEL)
   return (
     <html lang="en" className={inter.variable}>
       <body className="font-sans antialiased min-h-dvh flex flex-col">
+        <ScrollToTop />
         {children}
+        <CookieConsent isVercelRuntime={isVercelRuntime} />
       </body>
     </html>
   )
