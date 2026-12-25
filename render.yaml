@@ -3,6 +3,7 @@ services:
     name: queueless
     runtime: node
     plan: free
+    region: singapore
     buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build
     startCommand: pnpm start
     healthCheckPath: /api/health
